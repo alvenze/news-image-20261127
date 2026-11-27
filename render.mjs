@@ -222,5 +222,8 @@ const content = JSON.parse(await readFile(join(here, "content.json"), "utf8"));
 const outPath = process.argv[2] ?? join(here, "entry.png");
 const svg = await satori(buildPoster(content), { width: 1024, height: 1024, fonts });
 const png = new Resvg(svg, { fitTo: { mode: "width", value: 1024 } }).render().asPng();
+if (png.length > 1024 * 1024) {
+  throw new Error(`rendered poster is ${png.length} bytes; the gate allows at most 1 MiB`);
+}
 await writeFile(outPath, png);
 console.log("wrote", outPath, png.length, "bytes");
